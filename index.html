@@ -5569,7 +5569,7 @@ async function enter(u){
 function logout(){save();localStorage.removeItem(ACTIVE);baActiveAccount=null;myKey='';try{adminUnlocked=false}catch(e){}apply();window.showPage('Home');openGate('login')}
 
 /* ---------- guard: guests browse, locked features stay locked ---------- */
-const FREE='#v4room button,#shop input,#shop>button,textarea[readonly],#baGuest,.ba-ov,#baSplash,.bottom-nav,.fxnav,.fxring,#b44orbit,#b44top,#b50cal,#b50lang,#v4lang,#baLanguagePanel,.nav-item,[data-page],[onclick^="showPage"],[onclick^="setMatchStatusFilter"],[onclick^="closeModal"],[onclick^="toggleTheme"],#tournamentSearch,#tournamentFilter,#globalSearch,#BALive,.tournament-card,.b44top';
+const FREE='#h3 button,#nav3 button,#v4room button,#shop input,#shop>button,textarea[readonly],#baGuest,.ba-ov,#baSplash,.bottom-nav,.fxnav,.fxring,#b44orbit,#b44top,#b50cal,#b50lang,#v4lang,#baLanguagePanel,.nav-item,[data-page],[onclick^="showPage"],[onclick^="setMatchStatusFilter"],[onclick^="closeModal"],[onclick^="toggleTheme"],#tournamentSearch,#tournamentFilter,#globalSearch,#BALive,.tournament-card,.b44top';
 function guard(e){
  const t=e.target;if(!t?.closest)return;
  const stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
@@ -6052,6 +6052,58 @@ body .mc{display:block!important;background:#fff!important;color:#121c2e;border-
   $('kSave').onclick=act(c=>c.db('public/perKill/'+$('kT').value,'PUT',Math.max(0,Number($('kV').value)||0)))}
  setInterval(()=>{panel();paint()},1500);setInterval(()=>{slide++;paint()},4000);setInterval(()=>{if(!document.hidden)load()},60000);
  addEventListener('load',()=>setTimeout(()=>{renderAllPages();load()},2600));
+})();
+</script>
+<style id="ba-shell-css">
+.bottom-nav,#b44bar,#baToolsBtn,#fxc,#banner,#liveBox iframe,.ba-dot,.ba-dot+*:empty{display:none!important}
+#Home>*:not(#h3):not(#Home-keep){display:none!important}
+#Profile>*:not(#baGuest):not(#pm):not(#pidCard):not(#wBox):not(#mBox):not(#pUid):not(#roleTag){display:none!important}
+#nav3{position:fixed;left:0;right:0;bottom:0;display:flex;background:#121c2e;z-index:900;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+#nav3 button{flex:1;background:none;border:0;color:#8ea0c0;font-size:14px;padding:6px;border-radius:14px}#nav3 button.on{background:#2a3a5c;color:#fff}
+body{padding-bottom:80px}
+#sl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin-bottom:12px}#sl img{flex:0 0 100%;aspect-ratio:2/1;object-fit:cover;border-radius:14px;scroll-snap-align:start}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}#grid button{border:1px solid #243352;border-radius:14px;background:#121c2e center/cover;color:#fff;min-height:170px;display:flex;flex-direction:column;justify-content:flex-end;padding:0;overflow:hidden}
+#grid span{background:#000a;padding:8px;font-weight:700}
+.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button{flex:1}
+#Profile>#pm,#Profile>#pidCard,#Profile>#mBox{display:block!important}
+#Profile .danger-x{background:#d93025!important}
+</style>
+<script id="ba-shell">
+(()=>{
+ const $=i=>document.getElementById(i),e=v=>escapeHTML(String(v??'')),C=()=>window.baCloud?.ok()?window.baCloud:null;
+ const url=()=>window.BA_FB.databaseURL,get=p=>fetch(url()+'/public/'+p+'.json').then(r=>r.ok?r.json():null).catch(()=>null);
+ let img={},res=[],live='',view='home',cat='',tab='on',sig='',pm='';
+ const vid=u=>(String(u||'').match(/(?:youtu\.be\/|v=|\/live\/|\/embed\/)([\w-]{11})/)||[])[1]||'';
+ const ok=v=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v||'')?v:'';
+ async function load(){img=await get('img')||{};res=Object.values(await get('results')||{}).sort((a,b)=>b.at-a.at);live=await get('live')||'';sig='';draw()}
+ function draw(){const home=$('Home');if(!home)return;let h=$('h3');if(!h){h=document.createElement('div');h.id='h3';home.prepend(h);sig=''}
+  const banners=Object.keys(img).filter(k=>/^b/.test(k)).map(k=>ok(img[k])).filter(Boolean);
+  const now=JSON.stringify([view,cat,tab,banners.length,state.categories,state.tournaments.length,res,live,window.baCloudRole,Object.keys(img)]);if(now===sig)return;sig=now;
+  if(view==='live'){const id=vid(live);h.innerHTML='<h2>🔴 Live</h2>'+(id?`<iframe style="width:100%;aspect-ratio:16/9;border:0;border-radius:14px" src="https://www.youtube.com/embed/${id}?playsinline=1" allow="autoplay; fullscreen" allowfullscreen></iframe>`:'<div class="card">এখন কোনো লাইভ নেই।</div>');return}
+  if(cat){const list=state.tournaments.filter(t=>String(t.categoryId)===cat),c=state.categories.find(c=>String(c.id)===cat);
+   h.innerHTML=`<button class="btn secondary" data-back>← ফিরে যান</button><h2>${e(c?.name)}</h2><div class="tabs"><button class="btn ${tab==='on'?'':'secondary'}" data-tab="on">🎮 ONGOING</button><button class="btn ${tab==='win'?'':'secondary'}" data-tab="win">🏆 WINNER</button></div>`+
+   (tab==='on'?list.map(t=>window.tournamentCardHTML(t)).join('')||'<div class="card">কোনো ম্যাচ নেই।</div>':res.map(r=>`<div class="card"><small>${new Date(r.at).toLocaleString('bn-BD')}</small><p>${e(r.text)}</p></div>`).join('')||'<div class="card">এখনো কোনো রেজাল্ট নেই।</div>');return}
+  h.innerHTML=(window.baCloudRole?'<button class="btn" data-panel>☰ Owner Panel</button>':'')+`<div id="sl"></div><h2>🎮 Games</h2><div id="grid">${state.categories.map(c=>`<button data-cat="${e(c.id)}"><span>${e(c.name)}<br><small>${state.tournaments.filter(t=>t.categoryId===c.id).length} matches</small></span></button>`).join('')}</div>`;
+  for(const u of banners){const i=document.createElement('img');i.src=u;i.alt='';$('sl').append(i)}
+  h.querySelectorAll('[data-cat]').forEach(b=>{const u=ok(img['c_'+b.dataset.cat]);if(u)b.style.backgroundImage=`url("${u}")`})}
+ addEventListener('click',ev=>{const b=ev.target.closest?.('#h3 button');if(!b)return;const d=b.dataset;
+  if('cat'in d){cat=d.cat;tab='on'}else if('back'in d)cat='';else if(d.tab)tab=d.tab;else if('panel'in d){window.showPage('Admin');return}else return;ev.stopPropagation();draw()},true);
+ function go(v){view=v==='live'?'live':'home';if(v==='home')cat='';window.showPage(v==='profile'?'Profile':'Home');document.querySelectorAll('#nav3 button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));sig='';draw();menu();scrollTo(0,0)}
+ const logout=()=>{localStorage.removeItem('ba_cloud');location.reload()};
+ async function remove(){const c=C();if(!c)return;if(!confirm('আপনি কি আসলেই অ্যাকাউন্টটা ডিলিট করতে চান? ওয়ালেটের টাকা আর ফেরত পাবেন না।'))return;
+  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:delete?key='+window.BA_FB.apiKey,{method:'POST',body:JSON.stringify({idToken:await c.token()})}).catch(()=>null);
+  if(!r?.ok)return toast('ডিলিট হয়নি। লগ আউট করে আবার লগইন করে চেষ্টা করুন।');logout()}
+ function menu(){const p=$('Profile');if(!p)return;let m=$('pm');const key=String(!!C())+(window.baCloudRole||'');if(m&&pm===key)return;pm=key;m?.remove();
+  m=document.createElement('div');m.id='pm';m.className='card';const add=(t,f,cls)=>{const b=document.createElement('button');b.type='button';b.className='btn block '+(cls||'secondary');b.textContent=t;b.onclick=f;m.append(b)};
+  if(!C())add('Google দিয়ে লগইন',()=>window.BA.needLogin(),'');else{const g=document.createElement('p');g.textContent=C().email();m.append(g);add('🤖 AI',()=>window.baOpenApp('ai'));add('⚙ সেটিংস',()=>window.showPage('Settings'));add('লগ আউট',logout,'danger-x');add('অ্যাকাউন্ট ডিলিট',remove,'danger-x')}
+  p.append(m)}
+ addEventListener('load',()=>setTimeout(()=>{const n=document.createElement('nav');n.id='nav3';for(const [v,t] of [['home','🏠 Home'],['live','🔴 Live'],['profile','👤 Profile']]){const b=document.createElement('button');b.type='button';b.dataset.v=v;b.textContent=t;b.onclick=()=>go(v);n.append(b)}document.body.append(n);go('home');load()},2800));
+ setInterval(()=>{draw();menu()},1500);setInterval(()=>{if(!document.hidden)load()},60000);
+ setInterval(()=>{const s=$('sl');if(s&&s.children.length>1)s.scrollTo({left:s.scrollLeft+s.clientWidth+8>=s.scrollWidth-5?0:s.scrollLeft+s.clientWidth+8,behavior:'smooth'})},4000);
+ /* owner panel: new folders (unlimited) and any number of banners */
+ setInterval(()=>{const k=$('iKey');if(!k||$('fName'))return;for(let n=4;n<=12;n++){const o=document.createElement('option');o.value='b'+n;o.textContent='ব্যানার '+n;k.prepend(o)}
+  const d=document.createElement('div');d.innerHTML='<h3>📁 নতুন ফোল্ডার</h3><input id="fName" maxlength="40" placeholder="ফোল্ডারের নাম"><button type="button" class="btn" id="fAdd">যোগ করুন</button>';$('iBox').prepend(d);
+  $('fAdd').onclick=()=>{const name=$('fName').value.trim();if(!name)return;const id='cat_'+Date.now();state.categories.push({id,name});persist();const o=document.createElement('option');o.value='c_'+id;o.textContent=name;k.append(o);$('fName').value='';toast('✔ ফোল্ডার যোগ হয়েছে')}},1500);
 })();
 </script>
 </body>
